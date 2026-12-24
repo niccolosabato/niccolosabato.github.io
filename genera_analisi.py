@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Genera le pagine di lettura delle analisi a partire dai file Markdown.
+"""Genera le pagine di lettura (analisi e scritti) a partire dai Markdown.
 
 La fonte sono i file `md/<slug>.md`, scritti a mano da Niccolò:
   - il primo titolo `# ...` del file diventa il titolo della pagina;
   - le figure stanno in `md/figures/<slug>/` e nel Markdown si richiamano
     col percorso relativo `figures/<slug>/nome.png`.
+
+Gli scritti (testi di opinione, come il manifesto) stanno in
+`md/scritti/<slug>.md` e finiscono in `scritti/<slug>/`. In testa al file
+hanno un blocco `---` con la riga `data: mese anno`, che la pagina mostra
+accanto alla dicitura "testo di opinione".
 
 Per ogni file lo script:
   1. converte il Markdown in HTML con pandoc;
@@ -41,6 +46,8 @@ from pathlib import Path
 RADICE = Path(__file__).resolve().parent
 SORGENTI = RADICE / "md"
 USCITA = RADICE / "analisi"
+SORGENTI_SCRITTI = SORGENTI / "scritti"
+USCITA_SCRITTI = RADICE / "scritti"
 
 VUOTI = {
     "area", "base", "br", "col", "embed", "hr", "img", "input",
@@ -300,8 +307,8 @@ def corpo_html(radice):
     return "\n".join(serializza(f) for f in blocchi)
 
 
-def pagina(titolo, descrizione, slug, corpo):
-    # Percorsi relativi: la pagina sta in analisi/<slug>/ e regge anche un
+def pagina(titolo, descrizione, cartella, slug, firma, corpo):
+    # Percorsi relativi: la pagina sta in <cartella>/<slug>/ e regge anche un
     # eventuale spostamento sotto un sottopercorso. Fanno eccezione i tag
     # og:, che vogliono URL assoluti sulla radice, dove il sito vive.
     return """<!DOCTYPE html>
@@ -317,19 +324,19 @@ def pagina(titolo, descrizione, slug, corpo):
 <meta property="og:site_name" content="Sabato Portfolio">
 <meta property="og:title" content="%s · Sabato Portfolio">
 <meta property="og:description" content="%s">
-<meta property="og:url" content="%s/analisi/%s/">
+<meta property="og:url" content="%s/%s/%s/">
 <meta property="og:image" content="%s/og.png">
 <meta property="og:locale" content="it_IT">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../../favicon.ico" sizes="any">
 <link rel="icon" href="%s">
-<link rel="stylesheet" href="../analisi.css">
+<link rel="stylesheet" href="../../analisi/analisi.css">
 </head>
 <body>
 <header>
   <nav class="barra"><a href="../../">sabato@portfolio:~$</a></nav>
   <h1>%s</h1>
-  <p class="autore">a cura di Sabato Niccolò</p>
+  <p class="autore">%s</p>
 </header>
 <main>
 %s
@@ -339,7 +346,8 @@ def pagina(titolo, descrizione, slug, corpo):
 </html>
 """ % (GA, html.escape(titolo), html.escape(descrizione),
        html.escape(titolo), html.escape(descrizione),
-       SITO, slug, SITO, ICONA, html.escape(titolo), corpo)
+       SITO, cartella, slug, SITO, ICONA, html.escape(titolo),
+       html.escape(firma), corpo)
 
 
 # ---------------------------------------------------------------------------
@@ -396,8 +404,24 @@ def controlla_trattini(testo, slug):
             )
 
 
+def firma_scritto(sorgente):
+    """La riga sotto il titolo di uno scritto: dichiara che è un'opinione e
+    di quando è, con la data presa dal blocco `---` in testa al file."""
+    m = re.match(r"---\n(?:.*\n)*?data: *(.+)\n(?:.*\n)*?---\n",
+                 sorgente.read_text(encoding="utf-8"))
+    if not m:
+        raise SystemExit(
+            "%s: manca la riga 'data: mese anno' nel blocco --- in testa"
+            % sorgente.relative_to(RADICE)
+        )
+    return "di Niccolò Sabato · testo di opinione, %s" % m.group(1).strip()
+
+
 def genera(sorgente, pandoc):
     slug = sorgente.stem
+    scritto = sorgente.parent == SORGENTI_SCRITTI
+    uscita = USCITA_SCRITTI if scritto else USCITA
+    firma = firma_scritto(sorgente) if scritto else "a cura di Sabato Niccolò"
     print("%s:" % slug)
 
     figure_dir = SORGENTI / "figures" / slug
@@ -432,7 +456,7 @@ def genera(sorgente, pandoc):
     descrizione = descrizione_meta(radice, slug)
     corpo = corpo_html(radice)
 
-    destinazione = USCITA / slug
+    destinazione = uscita / slug
     if destinazione.is_dir():
         shutil.rmtree(destinazione)
     elif destinazione.exists():
@@ -443,13 +467,13 @@ def genera(sorgente, pandoc):
         if figura.is_file():
             shutil.copy2(figura, cartella_figure / figura.name)
 
-    testo_pagina = pagina(titolo, descrizione, slug, corpo)
+    testo_pagina = pagina(titolo, descrizione, uscita.name, slug, firma, corpo)
     controlla_trattini(testo_pagina, slug)
     (destinazione / "index.html").write_text(testo_pagina, encoding="utf-8")
     print("  scritto %s/index.html con %d figure"
           % (destinazione.relative_to(RADICE), len(dimensioni)))
 
-    # Promemoria: la home elenca le analisi da data/projects.js.
+    # Promemoria: la home elenca le pagine da data/projects.js.
     progetti = (RADICE / "data" / "projects.js").read_text(encoding="utf-8")
     if ('id: "%s"' % slug) not in progetti:
         print("  ⚠ nessuna voce con id \"%s\" in data/projects.js: "
@@ -457,21 +481,22 @@ def genera(sorgente, pandoc):
 
 
 def main():
-    sorgenti = sorted(SORGENTI.glob("*.md"))
+    tutti = sorted(SORGENTI.glob("*.md")) + sorted(SORGENTI_SCRITTI.glob("*.md"))
+    sorgenti = tutti
     if not sorgenti:
         raise SystemExit("nessun .md trovato in md/")
 
     if len(sys.argv) > 1:
         richiesti = set(sys.argv[1:])
         sorgenti = [s for s in sorgenti if s.stem in richiesti]
-        ignoti = richiesti - {s.stem for s in SORGENTI.glob("*.md")}
+        ignoti = richiesti - {s.stem for s in tutti}
         if ignoti:
-            raise SystemExit("analisi sconosciute: " + ", ".join(sorted(ignoti)))
+            raise SystemExit("pagine sconosciute: " + ", ".join(sorted(ignoti)))
 
     pandoc = trova_pandoc()
     for sorgente in sorgenti:
         genera(sorgente, pandoc)
-    print("Fatto. Anteprima: python3 server.py, poi /analisi/<slug>/")
+    print("Fatto. Anteprima: python3 server.py, poi /analisi/<slug>/ o /scritti/<slug>/")
 
 
 if __name__ == "__main__":

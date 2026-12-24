@@ -34,6 +34,8 @@ data/contacts.js    i contatti (testi di Niccolò)
 data/profile.js     le righe di whoami (testi di Niccolò)
 md/                 i Markdown delle analisi, con le figure in md/figures/
 analisi/            le pagine di lettura generate, tema scuro
+md/scritti/         i Markdown dei testi di opinione, con la data in testa
+scritti/            le loro pagine di lettura generate
 genera_analisi.py   md/ -> analisi/, con pandoc
 check.mjs           limiti, trattini e presenza del tag di GA
 server.py           server di sviluppo locale
@@ -45,7 +47,7 @@ og.png              anteprima di condivisione: screenshot della home
 ### Come si legge la pagina
 
 Ogni sezione è una riga di comando finta con sotto il suo output:
-`whoami`, `ls progetti/`, `ls analisi/`, `cat cv.pdf`, `cat contatti`.
+`whoami`, `ls progetti/`, `ls analisi/`, `ls scritti/`, `cat contatti`. Il cv è una riga di `whoami`.
 Il comando si scrive da solo (larghezza che cresce a scatti di un carattere,
 possibile perché il font è monospace e l'unità `ch` è larga un carattere) e
 le righe di output compaiono in sequenza. Tutto in CSS: JavaScript mette le

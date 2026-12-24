@@ -15,9 +15,4 @@ export const CONTATTI = [
     valore: "@sabatoniccolo",
     url: "https://t.me/sabatoniccolo",
   },
-  {
-    label: "INSTAGRAM",
-    valore: "@niccolosabato",
-    url: "https://instagram.com/niccolosabato",
-  },
 ];

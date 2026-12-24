@@ -72,11 +72,9 @@ body {
   /* Il sito sta in una schermata sola: il carattere si scala sulla finestra
      perché tutto il contenuto resti dentro. Il minimo fra i due clamp tiene
      conto dell'altezza (le righe) e della larghezza (le righe che andrebbero
-     a capo). I numeri vengono da una misura del contenuto: a 15px la home è
-     alta 822px, e sopra 1.77dvh circa la riga finale col cursore esce dalla
-     finestra: 1.74 è il valore scelto per tenersi un margine. Il pavimento a
-     10.5px copre le finestre appena sopra i 600px, dove il contenuto vuole
-     10.6px. */
+     a capo). A 15px la home è alta 780px: se si aggiungono righe va
+     rimisurata, perché la riga finale col cursore non esca dalla finestra.
+     Il pavimento a 10.5px copre le finestre appena sopra i 600px. */
   font-family: "JetBrains Mono", ui-monospace, "Cascadia Mono",
         Menlo, Consolas, monospace;
   font-weight: 400;
@@ -346,6 +344,13 @@ html.istantaneo *:not(.cursore) {
   .nota { font-size: 0.9em; }
   .campi { grid-template-columns: 7ch 1fr; }
   .contatto { grid-template-columns: 10ch 1fr; }
+}
+
+/* Sotto i 360px le note vanno a capo e la home si allunga: si recupera lo spazio
+   fra le sezioni, perché il carattere è già quasi al minimo. */
+@media (max-width: 359px) {
+  .blocco > .riga-comando { margin-top: 1em; }
+  #fine { margin-top: 1.2em; }
 }
 
 /* --------------------------------------------------------- schermi bassi */

@@ -50,10 +50,15 @@ function linkAzione(url, etichetta) {
 
 /* ---------------------------------------------------------------- whoami --- */
 
+/** Chi sono, col cv come ultima riga: una sezione sua costerebbe altezza. */
 function sezioneWhoami() {
   const righe = [
     `<p class="versione">${t(PROFILO.utente)}</p>`,
     ...PROFILO.righe.map((r) => `<p>${t(r)}</p>`),
+    `<p class="riga-voce">
+      <a class="nome" href="cv.pdf" target="_blank" rel="noopener">cv.pdf</a>
+      <span class="nota">curriculum vitae</span>
+    </p>`,
     `<p class="commento"># clicca su una voce per aprirla</p>`,
   ].join("");
   return `<section class="blocco" id="whoami">
@@ -83,19 +88,7 @@ function sezioneElenco(id, comando, voci) {
   </section>`;
 }
 
-/* --------------------------------------------------------------- cv e altro */
-
-function sezioneCv() {
-  return `<section class="blocco" id="cv">
-    ${rigaComando("cat cv.pdf")}
-    <div class="righe">
-      <p class="riga-voce">
-        <a class="nome" href="cv.pdf" target="_blank" rel="noopener">cv.pdf</a>
-        <span class="nota">curriculum vitae</span>
-      </p>
-    </div>
-  </section>`;
-}
+/* -------------------------------------------------------------- contatti --- */
 
 function sezioneContatti() {
   const righe = CONTATTI.map(
@@ -112,35 +105,38 @@ function sezioneContatti() {
 
 /* ------------------------------------------------------------------ viste --- */
 
+/** Le sezioni con un elenco in home, nell'ordine in cui compaiono: il valore
+ *  di `sezione` nei dati e la cartella finta usata nei comandi. */
+const CARTELLE = { PROGETTI: "progetti", ANALISI: "analisi", SCRITTI: "scritti" };
+
+const sezioneDi = (p) => p.sezione || "PROGETTI";
+
 /** La home: l'elenco dei contenuti, tutto in una schermata. */
 export function vistaHome() {
-  const progetti = PROGETTI.filter((p) => (p.sezione || "PROGETTI") === "PROGETTI");
-  const analisi = PROGETTI.filter((p) => p.sezione === "ANALISI");
-
   const sezioni = [sezioneWhoami()];
-  if (progetti.length) {
-    sezioni.push(sezioneElenco("progetti", "ls progetti/", progetti.map(voce)));
+  for (const [sezione, cartella] of Object.entries(CARTELLE)) {
+    const voci = PROGETTI.filter((p) => sezioneDi(p) === sezione);
+    if (voci.length) {
+      sezioni.push(sezioneElenco(cartella, `ls ${cartella}/`, voci.map(voce)));
+    }
   }
-  if (analisi.length) {
-    sezioni.push(sezioneElenco("analisi", "ls analisi/", analisi.map(voce)));
-  }
-  sezioni.push(sezioneCv(), sezioneContatti());
+  sezioni.push(sezioneContatti());
   return sezioni.join("");
 }
 
-/** La scheda di una voce (progetto o analisi): il suo `cat`, con `cd ..`
+/** La scheda di una voce (progetto, analisi o scritto): il suo `cat`, con `cd ..`
  *  in fondo per tornare. Restituisce null se l'id non è di una voce. */
 export function vistaVoce(id) {
   const p = PROGETTI.find((x) => x.id === id);
   if (!p) return null;
 
-  const analisi = (p.sezione || "PROGETTI") === "ANALISI";
-  const cartella = analisi ? "analisi" : "progetti";
+  const cartella = CARTELLE[sezioneDi(p)];
 
   const campi = [
     ["nome", p.nome],
     ["tipo", p.tipo],
-    ["stack", (p.stack || []).join(", ")],
+    // Gli scritti non hanno uno stack: al suo posto la data.
+    p.data ? ["data", p.data] : ["stack", (p.stack || []).join(", ")],
   ]
     .map(([k, v]) => `<dt>${t(k)}</dt><dd>${t(v)}</dd>`)
     .join("");

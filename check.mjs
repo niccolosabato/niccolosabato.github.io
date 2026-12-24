@@ -64,15 +64,17 @@ for (const p of PROGETTI) {
     verifica(l.label.length <= MAX_ETICHETTA, `etichetta "${l.label}" di ${l.label.length} caratteri, il massimo è ${MAX_ETICHETTA}`);
     verifica(l.url !== undefined || l.qui === true, `il link "${l.label}" non ha né url né qui:true`);
   }
+  verifica(p.sezione !== "SCRITTI" || !!p.data, `${p.id}: uno scritto vuole il campo data`);
   for (const testo of [p.nome, p.riga, p.tipo, p.descrizione, stack]) {
     trattini(testo, p.id);
   }
-  if ((p.sezione || "PROGETTI") === "ANALISI") {
+  if (p.sezione === "ANALISI" || p.sezione === "SCRITTI") {
+    const cartella = p.sezione.toLowerCase();
     const url = (p.link[0] || {}).url || "";
-    const m = url.match(/^\/analisi\/([a-z0-9-]+)\/$/);
-    verifica(!!m, `${p.id}: il link dell'analisi deve essere /analisi/<slug>/, trovato "${url}"`);
+    const m = url.match(new RegExp(`^/${cartella}/([a-z0-9-]+)/$`));
+    verifica(!!m, `${p.id}: il link di lettura deve essere /${cartella}/<slug>/, trovato "${url}"`);
     if (m) {
-      verifica(existsSync(`analisi/${m[1]}/index.html`), `${p.id}: analisi/${m[1]}/index.html non esiste (lancia python3 genera_analisi.py)`);
+      verifica(existsSync(`${cartella}/${m[1]}/index.html`), `${p.id}: ${cartella}/${m[1]}/index.html non esiste (lancia python3 genera_analisi.py)`);
     }
   }
 }
@@ -95,11 +97,11 @@ for (const r of PROFILO.righe) {
 
 console.log("\nTag di Google Analytics");
 const pagine = ["index.html", "404.html"];
-const cartelleAnalisi = existsSync("analisi")
-  ? readdirSync("analisi", { withFileTypes: true })
-  : [];
-for (const voce of cartelleAnalisi) {
-  if (voce.isDirectory()) pagine.push(`analisi/${voce.name}/index.html`);
+for (const cartella of ["analisi", "scritti"]) {
+  if (!existsSync(cartella)) continue;
+  for (const voce of readdirSync(cartella, { withFileTypes: true })) {
+    if (voce.isDirectory()) pagine.push(`${cartella}/${voce.name}/index.html`);
+  }
 }
 for (const pagina of pagine) {
   console.log(`  ${pagina}`);

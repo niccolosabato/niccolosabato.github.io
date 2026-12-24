@@ -11,7 +11,8 @@
 //   link        al massimo 3 per progetto
 //
 // `sezione` decide in quale elenco finisce la voce: "PROGETTI" (predefinito)
-// oppure "ANALISI". Le sezioni vuote non compaiono.
+// oppure "ANALISI" o "SCRITTI" (testi di opinione: hanno `data` al posto di
+// `stack` e il link inizia con "/scritti/"). Le sezioni vuote non compaiono.
 //
 // Per le voci di sezione "ANALISI" l'url del link inizia con "/analisi/":
 // render.js lo rende relativo, così il sito regge anche un eventuale
@@ -90,6 +91,17 @@ export const PROGETTI = [
       "Il suicidio è la terza causa di morte fra i 15 e i 29 anni, con 1.124 decessi nel 2021-2023. L'analisi misura il fenomeno dal 2003: tassi per sesso e regione, sintomi depressivi e ricoveri per disturbi psichici.",
     stack: ["ISTAT", "Eurostat", "OMS"],
     link: [{ label: "LEGGI", url: "/analisi/suicidio-giovanile/" }],
+  },
+  {
+    id: "tecno-progressismo",
+    sezione: "SCRITTI",
+    nome: "Tecno-progressismo sociale",
+    tipo: "MANIFESTO",
+    riga: "Un futuro dell'abbondanza",
+    descrizione:
+      "Un testo di opinione: la tecnologia può rendere il lavoro una scelta, se la ricchezza che produce torna a tutti. Dall'IA all'energia, dalla salute alla casa, con i modelli di proprietà, le tappe per arrivarci e le obiezioni più forti.",
+    data: "dicembre 2026",
+    link: [{ label: "LEGGI", url: "/scritti/tecno-progressismo/" }],
   },
 
   // --- MODELLO ---------------------------------------------------------
