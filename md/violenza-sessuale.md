@@ -1,3 +1,7 @@
+---
+data: luglio 2026
+---
+
 # Violenza sessuale in Italia
 
 ## Introduzione
@@ -15,7 +19,7 @@ denunciati e condannati. Le indagini di vittimizzazione dicono altro: quasi
 tutti gli stupri avvengono dentro casa o dentro reti di rapporti stretti,
 contesti in cui gli autori sono in larghissima maggioranza italiani. Le due
 letture non si smentiscono a vicenda. Quello che cambia da un contesto
-all’altro è la probabilità che la violenza arrivi davanti a un’ autorità.
+all’altro è la probabilità che la violenza arrivi davanti a un’autorità.
 L’ISTAT lo chiama bias di emersione: la propensione a denunciare non è
 costante, cambia a seconda di chi è l’autore e del legame che ha con la
 vittima.

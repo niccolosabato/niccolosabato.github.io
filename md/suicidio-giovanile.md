@@ -1,3 +1,7 @@
+---
+data: ottobre 2026
+---
+
 # Salute mentale e suicidio tra i giovani
 
 ## Premessa

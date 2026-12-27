@@ -1,3 +1,7 @@
+---
+data: ottobre 2026
+---
+
 # Lavoro giovanile in Italia
 
 ## Premessa
