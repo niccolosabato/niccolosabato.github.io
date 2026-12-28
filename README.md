@@ -12,6 +12,7 @@ stile.css      lo stile di tutte le pagine
 md/            i testi di analisi e scritti, le schede dei progetti, le figure
 modello.html   il modello delle pagine generate
 genera.sh      da md/ ad analisi/, progetti/ e scritti/ (serve pandoc)
+favicon.*      l'icona del sito, è pic.png ingrandita
 sitemap.txt    gli indirizzi per i motori di ricerca, la scrive genera.sh
 robots.txt     dice ai motori di ricerca dove trovare la sitemap
 CNAME          il dominio, lo legge GitHub Pages
