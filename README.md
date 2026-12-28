@@ -26,7 +26,7 @@ descrizione: "Due o tre frasi, su una riga sola e senza virgolette doppie."
 ---
 ```
 
-- **Analisi:** `md/<nome>.md`, con `# Titolo` subito dopo il blocco e le figure
+- **Analisi:** `md/analisi/<nome>.md`, con `# Titolo` subito dopo il blocco e le figure
   in `md/figures/<nome>/`.
 - **Scritti:** lo stesso, in `md/scritti/`.
 - **Progetti:** `md/progetti/<nome>.md`, solo il blocco, con in più `link:` e,
@@ -35,8 +35,15 @@ descrizione: "Due o tre frasi, su una riga sola e senza virgolette doppie."
 Una voce sta nella sezione della sua cartella. Per metterla in più sezioni si
 aggiunge al blocco, per esempio, `sezioni: analisi progetti`.
 
-Poi si lancia `./genera.sh`, che riscrive le pagine, gli elenchi delle sezioni e
-le ultime cinque uscite nella home, dalla più recente. Le pagine in `analisi/`,
+Poi si lancia lo script:
+
+```
+sh genera.sh                 rigenera tutte le pagine
+sh genera.sh nomefile.md     solo quella, che sia un'analisi o uno scritto
+```
+
+In entrambi i casi riscrive anche gli elenchi delle sezioni e le ultime cinque
+uscite nella home, dalla più recente. Le pagine in `analisi/`,
 `progetti/` e `scritti/` non si toccano a mano. Il resto della home si modifica
 in `index.html`.
 

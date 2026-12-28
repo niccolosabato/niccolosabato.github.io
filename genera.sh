@@ -1,9 +1,12 @@
 #!/bin/sh
+# sh genera.sh               tutte le pagine
+# sh genera.sh nomefile.md   solo quella, cercata in tutte le cartelle di md/
+#
 # Da md/ alle pagine del sito:
-#   md/<nome>.md           analisi/<nome>/
+#   md/analisi/<nome>.md   analisi/<nome>/
 #   md/scritti/<nome>.md   scritti/<nome>/
 #   md/progetti/<nome>.md  solo una voce in elenco, che porta a "link"
-# Poi scrive gli elenchi delle tre sezioni e le ultime uscite nella home.
+# Poi, in ogni caso, scrive gli elenchi delle tre sezioni e le ultime uscite nella home.
 # Ogni figura è un pulsante che apre la stessa immagine ingrandita (popover).
 set -eu
 cd "$(dirname "$0")"
@@ -12,7 +15,16 @@ recenti=5
 pandoc() { command pandoc "$@"; }
 pandoc --version >/dev/null 2>&1 || pandoc() { mise x pandoc@latest -- pandoc "$@"; }
 
-if grep -n '—\|–' index.html md/*.md md/*/*.md; then
+# il file scelto si può scrivere con o senza cartella e .md
+scelto='*'
+[ $# -eq 0 ] || scelto=$(basename "$1" .md)
+if [ $# -gt 1 ] || ! ls md/*/$scelto.md >/dev/null 2>&1; then
+	echo "uso: sh genera.sh [nomefile.md], con un file fra questi:" >&2
+	ls md/*/*.md >&2
+	exit 1
+fi
+
+if grep -n '—\|–' index.html md/*/$scelto.md; then
 	echo 'trattini lunghi: correggili e rilancia' >&2
 	exit 1
 fi
@@ -46,13 +58,19 @@ voci() {
 	}'
 }
 
-for f in md/*.md md/scritti/*.md md/progetti/*.md; do
+for f in md/analisi/*.md md/scritti/*.md md/progetti/*.md; do
 	nome=$(basename "$f" .md)
 	case $f in
 	md/scritti/*) sezione=scritti tipo='testo di opinione' tutti='Tutti gli scritti' ;;
 	md/progetti/*) sezione=progetti ;;
 	*) sezione=analisi tipo= tutti='Tutte le analisi' ;;
 	esac
+	dove=$sezione/$nome
+	genera=si
+	[ "$scelto" = '*' ] || [ "$scelto" = "$nome" ] || genera=
+	# un testo mai generato resta fuori dagli elenchi: il link sarebbe rotto
+	[ "$genera" ] || [ "$sezione" = progetti ] || [ -f "$dove/index.html" ] || continue
+
 	titolo=$(campo "$f" nome) data=$(campo "$f" data) descrizione=$(campo "$f" descrizione)
 	link=$(campo "$f" link) codice=$(campo "$f" codice) sezioni=$(campo "$f" sezioni)
 	if [ -z "$titolo" ] || [ -z "$descrizione" ] || ! quando=$(iso "$data"); then
@@ -61,9 +79,8 @@ for f in md/*.md md/scritti/*.md md/progetti/*.md; do
 	fi
 	printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$quando" "$nome" "$sezione" "$titolo" \
 		"$data" "$link" "$codice" "${sezioni:-$sezione}" "$descrizione" >>"$tmp/tutte"
-	[ "$sezione" = progetti ] && continue
+	[ "$sezione" != progetti ] && [ "$genera" ] || continue
 
-	dove=$sezione/$nome
 	mkdir -p "$dove"
 	pandoc "$f" -f markdown-implicit_figures -t html5 --wrap=none --template modello.html \
 		-M pagetitle="$(sed -n 's/^# //p' "$f" | head -n 1)" -M description="$descrizione" \
