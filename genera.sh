@@ -123,6 +123,9 @@ echo home
 
 {
 	printf '%s\n' "" analisi/ progetti/ scritti/
-	awk -F '\t' '$3 != "progetti" { print $3 "/" $2 "/" }' "$tmp/voci"
+	# dei progetti solo quelli su questo dominio
+	awk -F '\t' -v sito=https://ncsabato.com/ '
+		$3 != "progetti" { print $3 "/" $2 "/" }
+		$3 == "progetti" && index($6, sito) == 1 { print substr($6, length(sito) + 1) }' "$tmp/voci"
 } | sed "s|^|https://ncsabato.com/|" >sitemap.txt
 echo sitemap.txt
