@@ -1,5 +1,6 @@
 #!/bin/sh
 # md/<nome>.md diventa analisi/<nome>/, md/scritti/<nome>.md diventa scritti/<nome>/
+# ogni figura è un pulsante che apre la stessa immagine ingrandita (popover)
 set -eu
 cd "$(dirname "$0")"
 
@@ -23,6 +24,7 @@ for f in md/*.md md/scritti/*.md; do
 	mkdir -p "$dove"
 	pandoc "$f" -f markdown-implicit_figures -t html5 --wrap=none --template modello.html \
 		-M pagetitle="$titolo" -M description="$descrizione" -M percorso="$dove" -M tipo="$tipo" |
-		sed 's|src="figures/|src="../../md/figures/|' >"$dove/index.html"
+		sed -E -e 's|src="figures/|src="../../md/figures/|' \
+			-e 's|<img src="[^"]*/([^/"]*)\.png"[^>]*>|<button popovertarget="\1">&</button><span id="\1" popover><button popovertarget="\1">&</button></span>|g' >"$dove/index.html"
 	echo "$dove"
 done

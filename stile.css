@@ -40,7 +40,19 @@ nav {
 }
 
 /* I grafici nascono su fondo bianco. */
-main img { display: block; max-width: 100%; margin: 2rem 0; padding: 0.5rem; background: #fff; }
+main img { display: block; max-width: 100%; padding: 0.5rem; background: #fff; }
+
+/* Un clic sul grafico lo ingrandisce, un altro lo chiude. */
+button { display: block; width: 100%; margin: 2rem 0; padding: 0; border: 0; background: none; cursor: zoom-in; }
+button:focus-visible { outline: 2px solid var(--giallo); }
+[popover] { width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; border: 0; background: var(--notte); overscroll-behavior: contain; }
+[popover] button { display: grid; margin: 0; place-items: center; min-height: 100%; cursor: zoom-out; }
+[popover] img { max-height: 100vh; }
+@media (max-width: 700px) {
+  /* Sul telefono resta largo e si scorre col dito. */
+  [popover] button { width: max-content; }
+  [popover] img { width: 900px; max-width: none; max-height: none; }
+}
 table { display: block; overflow-x: auto; margin: 1.5rem 0; border-collapse: collapse; font-size: 0.875rem; }
 th, td { padding: 0.4rem 2ch 0.4rem 0; border-bottom: 1px solid var(--blu); text-align: left; vertical-align: top; }
 
