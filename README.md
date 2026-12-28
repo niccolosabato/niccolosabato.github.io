@@ -1,7 +1,7 @@
 # niccolosabato.github.io
 
 Il mio sito personale: analisi, progetti e scritti.
-Live: <https://niccolosabato.github.io/>
+Live: <https://ncsabato.com/>
 
 HTML e CSS semplice. Niente JavaScript, font da scaricare
 o statistiche sulle visite. I colori vengono da `pic.png`
@@ -12,6 +12,9 @@ stile.css      lo stile di tutte le pagine
 md/            i testi di analisi e scritti, le schede dei progetti, le figure
 modello.html   il modello delle pagine generate
 genera.sh      da md/ ad analisi/, progetti/ e scritti/ (serve pandoc)
+sitemap.txt    gli indirizzi per i motori di ricerca, la scrive genera.sh
+robots.txt     dice ai motori di ricerca dove trovare la sitemap
+CNAME          il dominio, lo legge GitHub Pages
 ```
 
 ## Modificare il sito
@@ -43,7 +46,7 @@ sh genera.sh nomefile.md     solo quella, che sia un'analisi o uno scritto
 ```
 
 In entrambi i casi riscrive anche gli elenchi delle sezioni e le ultime cinque
-uscite nella home, dalla più recente. Le pagine in `analisi/`,
+uscite nella home, dalla più recente, e aggiorna `sitemap.txt`. Le pagine in `analisi/`,
 `progetti/` e `scritti/` non si toccano a mano. Il resto della home si modifica
 in `index.html`.
 

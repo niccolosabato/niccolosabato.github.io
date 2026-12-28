@@ -6,7 +6,8 @@
 #   md/analisi/<nome>.md   analisi/<nome>/
 #   md/scritti/<nome>.md   scritti/<nome>/
 #   md/progetti/<nome>.md  solo una voce in elenco, che porta a "link"
-# Poi, in ogni caso, scrive gli elenchi delle tre sezioni e le ultime uscite nella home.
+# Poi, in ogni caso, scrive gli elenchi delle tre sezioni, le ultime uscite nella home
+# e sitemap.txt, l'elenco degli indirizzi per i motori di ricerca.
 # Ogni figura è un pulsante che apre la stessa immagine ingrandita (popover).
 set -eu
 cd "$(dirname "$0")"
@@ -119,3 +120,9 @@ done
 sed -e "/<!-- recenti/r $tmp/recenti" -e '/<!-- recenti/,/<!-- fine recenti/{/<!--/!d;}' index.html >"$tmp/home"
 cat "$tmp/home" >index.html
 echo home
+
+{
+	printf '%s\n' "" analisi/ progetti/ scritti/
+	awk -F '\t' '$3 != "progetti" { print $3 "/" $2 "/" }' "$tmp/voci"
+} | sed "s|^|https://ncsabato.com/|" >sitemap.txt
+echo sitemap.txt
