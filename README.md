@@ -3,9 +3,8 @@
 Il mio sito personale: analisi, progetti e scritti.
 Live: <https://niccolosabato.github.io/>
 
-HTML scritto a mano e un foglio di stile. Niente JavaScript, font da scaricare
-o statistiche sulle visite. I colori vengono da `pic.png`, che è grande 16x16
-pixel e viene ingrandita dal browser.
+HTML e CSS semplice. Niente JavaScript, font da scaricare
+o statistiche sulle visite. I colori vengono da `pic.png`
 
 ```
 index.html     la home, con le ultime uscite
