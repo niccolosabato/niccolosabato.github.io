@@ -97,9 +97,9 @@ LC_ALL=C sort -r "$tmp/tutte" >"$tmp/voci"
 
 for sezione in analisi progetti scritti; do
 	case $sezione in
-	analisi) titolo=Analisi ;;
-	progetti) titolo=Progetti ;;
-	scritti) titolo=Scritti ;;
+	analisi) titolo=Analisi descrizione='Analisi di Niccolò Sabato su temi sociali, a partire da dati pubblici, con grafici e fonti.' ;;
+	progetti) titolo=Progetti descrizione='App, giochi e altri progetti software di Niccolò Sabato, con i link per provarli e il codice.' ;;
+	scritti) titolo=Scritti descrizione='Testi di opinione di Niccolò Sabato su tecnologia, lavoro e società.' ;;
 	esac
 	mkdir -p "$sezione"
 	{
@@ -107,7 +107,7 @@ for sezione in analisi progetti scritti; do
 		awk -F '\t' -v s="$sezione" 'index(" " $8 " ", " " s " ")' "$tmp/voci" | voci ../
 		printf '</dl>\n```\n'
 	} | pandoc -f markdown -t html5 --wrap=none --template modello.html \
-		-M pagetitle="$titolo" -M description="$titolo di Niccolò Sabato." \
+		-M pagetitle="$titolo" -M description="$descrizione" \
 		-M percorso="$sezione" -V radice=../ -V "in-$sezione=page" >"$sezione/index.html"
 	echo "$sezione"
 done
