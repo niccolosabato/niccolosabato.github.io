@@ -1,5 +1,7 @@
 ---
+nome: "Violenza sessuale in Italia"
 data: luglio 2026
+descrizione: "La violenza che le donne raccontano all'ISTAT e quella che arriva a una denuncia sono due numeri lontanissimi. Qui provo a misurare la distanza, e guardo cosa succede a condanne, detenuti e vittime minorenni."
 ---
 
 # Violenza sessuale in Italia

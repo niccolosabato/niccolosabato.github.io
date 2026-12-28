@@ -1,30 +1,104 @@
 #!/bin/sh
-# md/<nome>.md diventa analisi/<nome>/, md/scritti/<nome>.md diventa scritti/<nome>/
-# ogni figura è un pulsante che apre la stessa immagine ingrandita (popover)
+# Da md/ alle pagine del sito:
+#   md/<nome>.md           analisi/<nome>/
+#   md/scritti/<nome>.md   scritti/<nome>/
+#   md/progetti/<nome>.md  solo una voce in elenco, che porta a "link"
+# Poi scrive gli elenchi delle tre sezioni e le ultime uscite nella home.
+# Ogni figura è un pulsante che apre la stessa immagine ingrandita (popover).
 set -eu
 cd "$(dirname "$0")"
+recenti=5
 
 pandoc() { command pandoc "$@"; }
 pandoc --version >/dev/null 2>&1 || pandoc() { mise x pandoc@latest -- pandoc "$@"; }
 
-if grep -n '—\|–' index.html md/*.md md/scritti/*.md; then
+if grep -n '—\|–' index.html md/*.md md/*/*.md; then
 	echo 'trattini lunghi: correggili e rilancia' >&2
 	exit 1
 fi
 
-for f in md/*.md md/scritti/*.md; do
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# campo <file> <nome>: legge una riga del blocco iniziale, senza virgolette
+campo() { sed -n "2,/^---\$/s/^$2: *//p" "$1" | sed 's/^"\(.*\)"$/\1/'; }
+
+# "ottobre 2026" diventa "2026-10"
+iso() {
+	n=1
+	for m in gennaio febbraio marzo aprile maggio giugno luglio agosto \
+		settembre ottobre novembre dicembre; do
+		[ "$m" = "${1% *}" ] && printf '%s-%02d' "${1#* }" "$n" && return
+		n=$((n + 1))
+	done
+	return 1
+}
+
+# voci <radice>: da righe di $tmp/voci a HTML
+voci() {
+	awk -F '\t' -v radice="$1" '{
+		printf "  <dt id=\"%s\"><a href=\"%s\">%s</a></dt>\n", $2, $6 ? $6 : radice $3 "/" $2 "/", $4
+		printf "  <dd class=\"meta\">"
+		n = split($8, s, " ")
+		for (i = 1; i <= n; i++) printf "<a href=\"%s%s/\">/%s</a> ", radice, s[i], s[i]
+		printf "· <time datetime=\"%s\">%s</time></dd>\n", $1, $5
+		printf "  <dd>%s%s</dd>\n", $9, $7 ? " <a href=\"" $7 "\">Codice</a>" : ""
+	}'
+}
+
+for f in md/*.md md/scritti/*.md md/progetti/*.md; do
 	nome=$(basename "$f" .md)
 	case $f in
-	md/scritti/*) dove=scritti/$nome tipo='Testo di opinione' ;;
-	*) dove=analisi/$nome tipo=Analisi ;;
+	md/scritti/*) sezione=scritti tipo='testo di opinione' tutti='Tutti gli scritti' ;;
+	md/progetti/*) sezione=progetti ;;
+	*) sezione=analisi tipo= tutti='Tutte le analisi' ;;
 	esac
-	titolo=$(sed -n 's/^# //p' "$f" | head -n 1)
-	# la descrizione è il primo paragrafo di testo
-	descrizione=$(awk 'BEGIN { RS = "" } !/^(#|---|!|\|)/ { gsub(/\n/, " "); gsub(/\*/, ""); print; exit }' "$f")
+	titolo=$(campo "$f" nome) data=$(campo "$f" data) descrizione=$(campo "$f" descrizione)
+	link=$(campo "$f" link) codice=$(campo "$f" codice) sezioni=$(campo "$f" sezioni)
+	if [ -z "$titolo" ] || [ -z "$descrizione" ] || ! quando=$(iso "$data"); then
+		echo "$f: servono nome, descrizione e data (mese anno)" >&2
+		exit 1
+	fi
+	printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$quando" "$nome" "$sezione" "$titolo" \
+		"$data" "$link" "$codice" "${sezioni:-$sezione}" "$descrizione" >>"$tmp/tutte"
+	[ "$sezione" = progetti ] && continue
+
+	dove=$sezione/$nome
 	mkdir -p "$dove"
 	pandoc "$f" -f markdown-implicit_figures -t html5 --wrap=none --template modello.html \
-		-M pagetitle="$titolo" -M description="$descrizione" -M percorso="$dove" -M tipo="$tipo" |
+		-M pagetitle="$(sed -n 's/^# //p' "$f" | head -n 1)" -M description="$descrizione" \
+		-M percorso="$dove" -M sezione="$sezione" -V tipo="$tipo" -M tutti="$tutti" \
+		-V radice=../../ -V "in-$sezione=true" |
 		sed -E -e 's|src="figures/|src="../../md/figures/|' \
 			-e 's|<img src="[^"]*/([^/"]*)\.png"[^>]*>|<button popovertarget="\1">&</button><span id="\1" popover><button popovertarget="\1">&</button></span>|g' >"$dove/index.html"
 	echo "$dove"
 done
+
+# dalla più recente; nello stesso mese decide il nome del file
+LC_ALL=C sort -r "$tmp/tutte" >"$tmp/voci"
+
+for sezione in analisi progetti scritti; do
+	case $sezione in
+	analisi) titolo=Analisi ;;
+	progetti) titolo=Progetti ;;
+	scritti) titolo=Scritti ;;
+	esac
+	mkdir -p "$sezione"
+	{
+		printf '## /%s\n\n```{=html}\n<dl>\n' "$sezione"
+		awk -F '\t' -v s="$sezione" 'index(" " $8 " ", " " s " ")' "$tmp/voci" | voci ../
+		printf '</dl>\n```\n'
+	} | pandoc -f markdown -t html5 --wrap=none --template modello.html \
+		-M pagetitle="$titolo" -M description="$titolo di Niccolò Sabato." \
+		-M percorso="$sezione" -V radice=../ -V "in-$sezione=page" >"$sezione/index.html"
+	echo "$sezione"
+done
+
+{
+	echo '<dl>'
+	head -n "$recenti" "$tmp/voci" | voci ''
+	echo '</dl>'
+} >"$tmp/recenti"
+sed -e "/<!-- recenti/r $tmp/recenti" -e '/<!-- recenti/,/<!-- fine recenti/{/<!--/!d;}' index.html >"$tmp/home"
+cat "$tmp/home" >index.html
+echo home

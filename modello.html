@@ -10,17 +10,36 @@
 <meta property="og:url" content="https://niccolosabato.github.io/$percorso$/">
 <meta property="og:image" content="https://niccolosabato.github.io/og.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="../../pic.png">
-<link rel="stylesheet" href="../../stile.css">
+<link rel="icon" href="$radice$pic.png">
+<link rel="stylesheet" href="$radice$stile.css">
 </head>
 <body>
-<nav><a href="../../">Niccolò Sabato</a></nav>
+<header>
+  <a href="$radice$"><img class="pic" src="$radice$pic.png" width="128" height="128" alt="Ritratto di Niccolò in 16 per 16 pixel"></a>
+  <div>
+    $if(data)$<p class="nome">$else$<h1>$endif$<a href="$radice$">Niccolò Sabato</a>$if(data)$</p>$else$</h1>$endif$
+    <p>Mi chiedo il perché delle cose e provo a dare una risposta. Qui metto in ordine quello che ne esce.</p>
+    <p id="contatti">
+      <a href="mailto:ncsabato@gmail.com">Email</a>
+      <a href="https://t.me/ncsabato">Telegram</a>
+      <a href="https://github.com/niccolosabato">GitHub</a>
+    </p>
+  </div>
+</header>
+<nav>
+  <a href="$radice$">/home</a>
+  <a href="$radice$analisi/"$if(in-analisi)$ aria-current="$in-analisi$"$endif$>/analisi</a>
+  <a href="$radice$progetti/"$if(in-progetti)$ aria-current="$in-progetti$"$endif$>/progetti</a>
+  <a href="$radice$scritti/"$if(in-scritti)$ aria-current="$in-scritti$"$endif$>/scritti</a>
+</nav>
 <main>
 $if(data)$
-<p>$tipo$, $data$.</p>
+<p class="meta"><a href="../">/$sezione$</a> · $if(tipo)$$tipo$ · $endif$$data$</p>
 $endif$
 $body$
-<p><a href="../../">Torna alla home</a></p>
+$if(tutti)$
+<p><a href="../">$tutti$</a></p>
+$endif$
 </main>
 </body>
 </html>

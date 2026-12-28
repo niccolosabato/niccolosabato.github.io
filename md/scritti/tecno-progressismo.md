@@ -1,5 +1,7 @@
 ---
+nome: "Tecno-progressismo sociale"
 data: dicembre 2026
+descrizione: "Il manifesto: un futuro in cui la tecnologia rende il lavoro una scelta, chi dovrebbe possedere le macchine e come ci si arriva. È un testo di opinione."
 ---
 
 # Tecno-progressismo sociale: manifesto per un futuro dell'abbondanza

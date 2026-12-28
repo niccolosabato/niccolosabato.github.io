@@ -1,5 +1,7 @@
 ---
+nome: "Giovani e lavoro"
 data: ottobre 2026
+descrizione: "Al Sud i giovani restano fuori dal lavoro perché il lavoro manca. Al Centro-Nord le imprese cercano tecnici e non li trovano. Ho messo insieme i dati Eurostat e Excelsior per guardare i due problemi uno accanto all'altro."
 ---
 
 # Lavoro giovanile in Italia

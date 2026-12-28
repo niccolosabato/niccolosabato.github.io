@@ -8,22 +8,37 @@ o statistiche sulle visite. I colori vengono da `pic.png`, che è grande 16x16
 pixel e viene ingrandita dal browser.
 
 ```
-index.html     la home
+index.html     la home, con le ultime uscite
 stile.css      lo stile di tutte le pagine
-md/            i testi di analisi e scritti, con le figure
+md/            i testi di analisi e scritti, le schede dei progetti, le figure
 modello.html   il modello delle pagine generate
-genera.sh      da md/ ad analisi/ e scritti/ (serve pandoc)
+genera.sh      da md/ ad analisi/, progetti/ e scritti/ (serve pandoc)
 ```
 
 ## Modificare il sito
 
-Progetti e testi della home si cambiano direttamente in `index.html`.
+Ogni contenuto è un file in `md/` e comincia con un blocco come questo:
 
-Per un'analisi nuova si crea `md/<nome>.md`, con in testa un blocco `---` che
-contiene la riga `data: mese anno` e subito dopo `# Titolo`. Le figure vanno in
-`md/figures/<nome>/`, gli scritti in `md/scritti/`. Nella home ogni voce ha mese
-e anno di pubblicazione, dalla più recente alla più vecchia. Poi si lancia
-`./genera.sh` e si aggiunge il link in `index.html`. Le pagine in `analisi/` e
-`scritti/` vengono riscritte ogni volta, quindi si corregge sempre il Markdown.
+```
+---
+nome: "Titolo breve, per gli elenchi"
+data: ottobre 2026
+descrizione: "Due o tre frasi, su una riga sola e senza virgolette doppie."
+---
+```
+
+- **Analisi:** `md/<nome>.md`, con `# Titolo` subito dopo il blocco e le figure
+  in `md/figures/<nome>/`.
+- **Scritti:** lo stesso, in `md/scritti/`.
+- **Progetti:** `md/progetti/<nome>.md`, solo il blocco, con in più `link:` e,
+  se è pubblico, `codice:`.
+
+Una voce sta nella sezione della sua cartella. Per metterla in più sezioni si
+aggiunge al blocco, per esempio, `sezioni: analisi progetti`.
+
+Poi si lancia `./genera.sh`, che riscrive le pagine, gli elenchi delle sezioni e
+le ultime cinque uscite nella home, dalla più recente. Le pagine in `analisi/`,
+`progetti/` e `scritti/` non si toccano a mano. Il resto della home si modifica
+in `index.html`.
 
 Anteprima in locale: `python3 -m http.server`.

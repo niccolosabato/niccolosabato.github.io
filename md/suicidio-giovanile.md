@@ -1,5 +1,7 @@
 ---
+nome: "Suicidio giovanile"
 data: ottobre 2026
+descrizione: "Il suicidio è la terza causa di morte fra i 15 e i 29 anni: 1.124 persone dal 2021 al 2023. L'analisi parte dal 2003 e guarda i tassi per sesso e regione, i sintomi depressivi e i ricoveri."
 ---
 
 # Salute mentale e suicidio tra i giovani

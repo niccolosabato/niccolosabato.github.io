@@ -6,9 +6,10 @@
   --lime: #b2d942;
   --giallo: #fcf660;
   --testo: #e4e2ec;
+  --spento: #a8a2ba;
 }
 * { box-sizing: border-box; }
-html { background: var(--notte); -webkit-text-size-adjust: 100%; }
+html { background: var(--notte); scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
 body {
   max-width: 76ch;
   margin: 0 auto;
@@ -19,25 +20,37 @@ body {
 a { color: var(--giallo); text-underline-offset: 0.2em; overflow-wrap: anywhere; }
 a:hover, a:focus-visible { background: var(--giallo); color: var(--notte); }
 h1, h2, h3 { line-height: 1.25; }
-h1 { font-size: 1.75rem; }
+h1, .nome { font-size: 1.75rem; }
 h2 { margin: 3rem 0 1rem; font-size: 1.25rem; color: var(--lime); }
 h3 { margin: 2rem 0 0.5rem; font-size: 1rem; }
 p { margin: 0 0 1rem; }
-dt { font-weight: bold; }
-time { font-weight: normal; }
+dt a { font-weight: bold; }
+time { white-space: nowrap; }
 dd { margin: 0 0 1.25rem; }
+
+/* La riga con sezioni e data. */
+.meta { margin: 0 0 0.25rem; color: var(--spento); font-size: 0.875rem; }
+.meta a:not(:hover, :focus-visible) { color: var(--lime); }
+.meta a { text-decoration: none; }
+
 
 header { display: flex; gap: 3ch; align-items: center; }
 header h1, header p { margin: 0.25rem 0; }
-.pic { width: 128px; height: 128px; image-rendering: pixelated; }
+:where(h1, .nome) a { color: inherit; text-decoration: none; }
+#contatti { display: flex; flex-wrap: wrap; gap: 0 2ch; font-size: 0.875rem; }
+.nome { font-weight: bold; line-height: 1.25; }
+.pic { display: block; width: 128px; height: 128px; image-rendering: pixelated; }
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.25rem 3ch;
+  gap: 0.25rem 2ch;
   margin: 1.5rem 0 2rem;
   padding: 0.5rem 0;
   border-block: 2px solid var(--blu);
 }
+
+nav [aria-current] { color: var(--lime); }
+nav [aria-current]:hover, nav [aria-current]:focus-visible { background: var(--lime); color: var(--notte); }
 
 /* I grafici nascono su fondo bianco. */
 main img { display: block; max-width: 100%; padding: 0.5rem; background: #fff; }
@@ -58,10 +71,10 @@ th, td { padding: 0.4rem 2ch 0.4rem 0; border-bottom: 1px solid var(--blu); text
 
 @media (max-width: 480px) {
   body { font-size: 0.9375rem; }
-  h1 { font-size: 1.3rem; }
+  h1, .nome { font-size: 1.3rem; }
   .pic { width: 80px; height: 80px; }
 }
 @media print {
-  :root { --notte: #fff; --testo: #000; --lime: #000; --giallo: #254d70; }
+  :root { --notte: #fff; --testo: #000; --spento: #444; --lime: #000; --giallo: #254d70; }
   nav { display: none; }
 }
