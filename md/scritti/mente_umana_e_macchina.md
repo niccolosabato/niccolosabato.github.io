@@ -1,6 +1,6 @@
 ---
 nome: "Studiare la macchina per capire l'umano"
-data: dicembre 2026
+data: gennaio 2027
 descrizione: "Cosa possiamo capire della mente umana guardando dentro i modelli linguistici, dal linguaggio ai ricordi, fino alla coscienza."
 ---
 
