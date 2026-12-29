@@ -62,9 +62,9 @@ voci() {
 for f in md/analisi/*.md md/scritti/*.md md/progetti/*.md; do
 	nome=$(basename "$f" .md)
 	case $f in
-	md/scritti/*) sezione=scritti tipo='testo di opinione' tutti='Tutti gli scritti' ;;
+	md/scritti/*) sezione=scritti tutti='Tutti gli scritti' ;;
 	md/progetti/*) sezione=progetti ;;
-	*) sezione=analisi tipo= tutti='Tutte le analisi' ;;
+	*) sezione=analisi tutti='Tutte le analisi' ;;
 	esac
 	dove=$sezione/$nome
 	genera=si
@@ -85,7 +85,7 @@ for f in md/analisi/*.md md/scritti/*.md md/progetti/*.md; do
 	mkdir -p "$dove"
 	pandoc "$f" -f markdown-implicit_figures -t html5 --wrap=none --template modello.html \
 		-M pagetitle="$(sed -n 's/^# //p' "$f" | head -n 1)" -M description="$descrizione" \
-		-M percorso="$dove" -M sezione="$sezione" -V tipo="$tipo" -M tutti="$tutti" \
+		-M percorso="$dove" -M sezione="$sezione" -M tutti="$tutti" \
 		-V radice=../../ -V "in-$sezione=true" |
 		sed -E -e 's|src="figures/|src="../../md/figures/|' \
 			-e 's|<img src="[^"]*/([^/"]*)\.png"[^>]*>|<button popovertarget="\1">&</button><span id="\1" popover><button popovertarget="\1">&</button></span>|g' >"$dove/index.html"
@@ -99,7 +99,7 @@ for sezione in analisi progetti scritti; do
 	case $sezione in
 	analisi) titolo=Analisi descrizione='Analisi di Niccolò Sabato su temi sociali, a partire da dati pubblici, con grafici e fonti.' ;;
 	progetti) titolo=Progetti descrizione='App, giochi e altri progetti software di Niccolò Sabato, con i link per provarli e il codice.' ;;
-	scritti) titolo=Scritti descrizione='Testi di opinione di Niccolò Sabato su tecnologia, lavoro e società.' ;;
+	scritti) titolo=Scritti descrizione='Scritti di Niccolò Sabato su tecnologia, mente, lavoro e società.' ;;
 	esac
 	mkdir -p "$sezione"
 	{
