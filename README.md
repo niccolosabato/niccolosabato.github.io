@@ -30,6 +30,9 @@ descrizione: "Due o tre frasi, su una riga sola e senza virgolette doppie."
 ---
 ```
 
+Nella `data` si può mettere anche il giorno (`5 ottobre 2026`): sulle pagine non si
+vede, ma decide l'ordine fra le uscite dello stesso mese.
+
 - **Analisi:** `md/analisi/<nome>.md`, con `# Titolo` subito dopo il blocco e le figure
   in `md/figures/<nome>/`.
 - **Scritti:** lo stesso, in `md/scritti/`.

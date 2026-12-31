@@ -1,6 +1,6 @@
 ---
 nome: "Tecno-progressismo sociale"
-data: dicembre 2026
+data: 24 dicembre 2026
 descrizione: "Un futuro in cui la tecnologia rende il lavoro una scelta, chi dovrebbe possedere le macchine e come ci si arriva."
 ---
 

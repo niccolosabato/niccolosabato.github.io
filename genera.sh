@@ -36,12 +36,17 @@ trap 'rm -rf "$tmp"' EXIT
 # campo <file> <nome>: legge una riga del blocco iniziale, senza virgolette
 campo() { sed -n "2,/^---\$/s/^$2: *//p" "$1" | sed 's/^"\(.*\)"$/\1/'; }
 
-# "ottobre 2026" diventa "2026-10"
+# "ottobre 2026" diventa "2026-10", "5 ottobre 2026" diventa "2026-10-05"
 iso() {
+	giorno=
+	case $1 in
+	[1-9]\ * | [12][0-9]\ * | 3[01]\ *) giorno=${1%% *} && set -- "${1#* }" ;;
+	esac
 	n=1
 	for m in gennaio febbraio marzo aprile maggio giugno luglio agosto \
 		settembre ottobre novembre dicembre; do
-		[ "$m" = "${1% *}" ] && printf '%s-%02d' "${1#* }" "$n" && return
+		[ "$m" = "${1% *}" ] && printf '%s-%02d' "${1#* }" "$n" &&
+			{ [ -z "$giorno" ] || printf -- '-%02d' "$giorno"; } && return
 		n=$((n + 1))
 	done
 	return 1
@@ -75,9 +80,11 @@ for f in md/analisi/*.md md/scritti/*.md md/progetti/*.md; do
 	titolo=$(campo "$f" nome) data=$(campo "$f" data) descrizione=$(campo "$f" descrizione)
 	link=$(campo "$f" link) codice=$(campo "$f" codice) sezioni=$(campo "$f" sezioni)
 	if [ -z "$titolo" ] || [ -z "$descrizione" ] || ! quando=$(iso "$data"); then
-		echo "$f: servono nome, descrizione e data (mese anno)" >&2
+		echo "$f: servono nome, descrizione e data (mese anno, o giorno mese anno)" >&2
 		exit 1
 	fi
+	# il giorno serve solo a ordinare: sulle pagine restano mese e anno
+	data=${data#[0-9] } data=${data#[0-9][0-9] }
 	printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$quando" "$nome" "$sezione" "$titolo" \
 		"$data" "$link" "$codice" "${sezioni:-$sezione}" "$descrizione" >>"$tmp/tutte"
 	[ "$sezione" != progetti ] && [ "$genera" ] || continue
@@ -85,14 +92,14 @@ for f in md/analisi/*.md md/scritti/*.md md/progetti/*.md; do
 	mkdir -p "$dove"
 	pandoc "$f" -f markdown-implicit_figures -t html5 --wrap=none --template modello.html \
 		-M pagetitle="$(sed -n 's/^# //p' "$f" | head -n 1)" -M description="$descrizione" \
-		-M percorso="$dove" -M sezione="$sezione" -M tutti="$tutti" \
+		-M data="$data" -M percorso="$dove" -M sezione="$sezione" -M tutti="$tutti" \
 		-V radice=../../ -V "in-$sezione=true" |
 		sed -E -e 's|src="figures/|src="../../md/figures/|' \
 			-e 's|<img src="[^"]*/([^/"]*)\.png"[^>]*>|<button popovertarget="\1">&</button><span id="\1" popover><button popovertarget="\1">&</button></span>|g' >"$dove/index.html"
 	echo "$dove"
 done
 
-# dalla più recente; nello stesso mese decide il nome del file
+# dalla più recente; nello stesso mese decide il giorno, se c'è, poi il nome del file
 LC_ALL=C sort -r "$tmp/tutte" >"$tmp/voci"
 
 for sezione in analisi progetti scritti; do
